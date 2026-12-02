@@ -141,6 +141,11 @@ let
       cp -a packages/web/dist "$appRoot/packages/web/dist"
       cp packages/sdk/package.json "$appRoot/packages/sdk/package.json"
       cp -a packages/sdk/dist "$appRoot/packages/sdk/dist"
+
+      # Application icon for desktop shortcuts (the PWA 512px asset), at the
+      # freedesktop location so .desktop entries can reference it.
+      mkdir -p "$out/share/icons/hicolor/512x512/apps"
+      cp packages/web/public/pwa-512.png "$out/share/icons/hicolor/512x512/apps/openchamber.png"
     '';
 
     passthru = {
