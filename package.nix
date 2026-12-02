@@ -165,8 +165,8 @@ stdenv.mkDerivation {
   installPhase = ''
     mkdir -p "$out/bin"
     makeWrapper "${bun}/bin/bun" "$out/bin/openchamber" \
-      --run "cd ${openchamberCore}/lib/openchamber" \
-      --add-flags "packages/web/bin/cli.js" \
+      --run 'export OPENCHAMBER_DATA_DIR="''${OPENCHAMBER_DATA_DIR:-''${XDG_CONFIG_HOME:-$HOME/.config}/openchamber}"' \
+      --add-flags "${openchamberCore}/lib/openchamber/packages/web/bin/cli.js" \
       --prefix PATH : "${runtimePath}" \
       --set NODE_ENV production \
       --set LANG C.UTF-8
