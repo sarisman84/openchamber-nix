@@ -32,6 +32,36 @@ home.packages = [ inputs.openchamber.packages.${pkgs.stdenv.hostPlatform.system}
 
 The `default` output is the same package. Installing it adds the `openchamber` command; configure a service on your host if you want it to start at login.
 
+### Editable settings with Home Manager
+
+OpenChamber saves its settings to `$XDG_CONFIG_HOME/openchamber/settings.json` and edits OpenCode's global `opencode.json` or `opencode.jsonc` under `$XDG_CONFIG_HOME/opencode/`. `XDG_CONFIG_HOME` defaults to `~/.config`. Explicit `OPENCHAMBER_DATA_DIR` and `OPENCODE_CONFIG_DIR` overrides take precedence. If you already use a custom `XDG_CONFIG_HOME` but keep OpenChamber data in `~/.config/openchamber`, set `OPENCHAMBER_DATA_DIR` to that existing directory to keep using it.
+
+For fresh settings, installing the package is enough. To start from Nix-provided files and then edit them in the UI, use this Home Manager module instead of the `home.packages` entry:
+
+```nix
+imports = [ inputs.openchamber.homeManagerModules.default ];
+programs.openchamber = {
+  enable = true;
+  settingsFile = ./openchamber-settings.json; # optional
+  openCodeConfigFile = ./opencode.json;       # optional
+};
+```
+
+Each seed is copied once, as a user-owned file with mode `0600`. Later activations preserve edits. If Home Manager currently links either file into `/nix/store`, remove the declaration that creates the link and supply its source as the seed in the same rebuild. Use only non-secret defaults in seed files: Nix stores their contents in `/nix/store`.
+
+### Desktop shortcut
+
+The module also creates a desktop shortcut — an application-menu entry for desktop environments such as KDE Plasma — that opens the web UI in your default browser, so you don't have to memorize the URL or port:
+
+```nix
+programs.openchamber.desktop = {
+  url = "http://127.0.0.1:3001"; # default: http://127.0.0.1:3000
+  enable = false;                # set to remove the shortcut
+};
+```
+
+Set `url` to the host and port your `openchamber serve` instance listens on. The shortcut only opens a browser tab, so the server must be running (for example as a systemd user service).
+
 ## Package maintenance
 
 The [original recipe](https://github.com/sarisman84/nixos-flake/tree/06979fbbadd4c99357fd8b3c87eeab61afccfff1/users/spyro/modules/productivity/openchamber) uses a Bun dependency hash regenerated for OpenChamber v2.5.0. When updating [the flake](./flake.nix), verify [the dependency hashes](./hashes.json) against upstream’s locked Nixpkgs:

@@ -141,6 +141,11 @@ let
       cp -a packages/web/dist "$appRoot/packages/web/dist"
       cp packages/sdk/package.json "$appRoot/packages/sdk/package.json"
       cp -a packages/sdk/dist "$appRoot/packages/sdk/dist"
+
+      # Application icon for desktop shortcuts (the PWA 512px asset), at the
+      # freedesktop location so .desktop entries can reference it.
+      mkdir -p "$out/share/icons/hicolor/512x512/apps"
+      cp packages/web/public/pwa-512.png "$out/share/icons/hicolor/512x512/apps/openchamber.png"
     '';
 
     passthru = {
@@ -165,8 +170,8 @@ stdenv.mkDerivation {
   installPhase = ''
     mkdir -p "$out/bin"
     makeWrapper "${bun}/bin/bun" "$out/bin/openchamber" \
-      --run "cd ${openchamberCore}/lib/openchamber" \
-      --add-flags "packages/web/bin/cli.js" \
+      --run 'export OPENCHAMBER_DATA_DIR="''${OPENCHAMBER_DATA_DIR:-''${XDG_CONFIG_HOME:-$HOME/.config}/openchamber}"' \
+      --add-flags "${openchamberCore}/lib/openchamber/packages/web/bin/cli.js" \
       --prefix PATH : "${runtimePath}" \
       --set NODE_ENV production \
       --set LANG C.UTF-8

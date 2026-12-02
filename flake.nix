@@ -3,7 +3,7 @@
 
   inputs.upstream.url = "github:openchamber/openchamber/v2.5.0";
 
-  outputs = { upstream, ... }:
+  outputs = { self, upstream, ... }:
     let
       system = "x86_64-linux";
       # The Bun dependency hash is specific to upstream's locked toolchain.
@@ -15,6 +15,7 @@
       };
     in
     {
+      homeManagerModules.default = import ./home-manager.nix self;
       packages.${system} = {
         inherit openchamber;
         default = openchamber;
