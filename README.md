@@ -64,9 +64,10 @@ Set `url` to the host and port your `openchamber serve` instance listens on. The
 
 ## Package maintenance
 
-The [original recipe](https://github.com/sarisman84/nixos-flake/tree/06979fbbadd4c99357fd8b3c87eeab61afccfff1/users/spyro/modules/productivity/openchamber) uses a Bun dependency hash regenerated for OpenChamber v2.5.0. When updating [the flake](./flake.nix), verify [the dependency hashes](./hashes.json) against upstream’s locked Nixpkgs:
+The upstream release supplies the web server and its matching OpenCode CLI. To update both, set `inputs.upstream.url` in [`flake.nix`](./flake.nix) to the new release tag, refresh the lock file, and verify that the built CLI reports the expected version:
 
 ```bash
+nix flake lock
 nix flake check
 nix build .#openchamber
 ./result/bin/openchamber --version

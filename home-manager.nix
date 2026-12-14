@@ -72,7 +72,7 @@ in
           name = "OpenChamber";
           comment = "Web UI for OpenCode sessions";
           exec = "xdg-open ${cfg.desktop.url}";
-          icon = "${openchamber.core}/share/icons/hicolor/512x512/apps/openchamber.png";
+          icon = "${openchamber}/share/icons/hicolor/512x512/apps/openchamber.png";
           categories = [ "Development" ];
           settings = {
             Keywords = "openchamber;opencode;agent;";
